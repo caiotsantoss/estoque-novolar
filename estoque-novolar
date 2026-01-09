@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Estoque NOVOLAR</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #27ae60;
+            --info: #3498db;
+            --danger: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --nav-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg); 
+            margin: 0; 
+            padding: 0;
+            color: var(--primary);
+            padding-bottom: 85px; 
+        }
+
+        .app-container { max-width: 600px; margin: 0 auto; padding: 15px; }
+
+        header { 
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 0; border-bottom: 2px solid #eee; margin-bottom: 20px;
+        }
+
+        h2 { margin: 0; font-size: 1.3rem; color: var(--primary); letter-spacing: 1px; }
+
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        nav.bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: var(--nav-bg); height: 70px;
+            display: flex; justify-content: space-around; align-items: center;
+            box-shadow: 0 -2px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            color: #95a5a6; font-size: 0.7rem; cursor: pointer; border: none; background: none; flex: 1;
+        }
+
+        .nav-item.active { color: var(--info); font-weight: bold; }
+        .nav-item i { font-size: 1.4rem; margin-bottom: 4px; }
+
+        .form-card { 
+            background: var(--card); padding: 25px; border-radius: 20px; 
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05); margin-bottom: 20px;
+        }
+
+        .input-group { margin-bottom: 12px; transition: all 0.3s ease; }
+        .input-row { display: flex; gap: 10px; margin-bottom: 12px; }
+        .input-row .input-group { flex: 1; margin-bottom: 0; }
+        
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.85rem; color: #555; }
+
+        input, select, textarea { 
+            width: 100%; padding: 12px; border: 2px solid #f0f0f0; border-radius: 10px; 
+            font-size: 15px; outline: none; transition: 0.3s; background: #fafafa;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus { border-color: var(--info); background: #fff; }
+
+        .btn-main { 
+            width: 100%; padding: 15px; border: none; border-radius: 12px;
+            font-weight: 700; font-size: 16px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: 0.2s; margin-top: 15px;
+        }
+
+        .btn-add { background: var(--info); color: white; }
+        .btn-in { background: var(--accent); color: white; margin-top: 10px; }
+        .btn-out { background: var(--danger); color: white; margin-top: 10px; }
+
+        .search-box { position: relative; margin-bottom: 15px; }
+        .search-box input { padding-left: 40px; border-radius: 25px; height: 45px; border: 2px solid #ddd; }
+        .search-box input:focus { border-color: var(--info); }
+        .search-box i { position: absolute; left: 15px; top: 15px; color: #bbb; }
+
+        .item-card { 
+            background: var(--card); padding: 15px; border-radius: 16px; 
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 12px;
+            border-left: 6px solid var(--info);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .item-card:active { background: #f0f7ff; }
+
+        .item-info { flex: 1; }
+        .item-title { font-weight: 700; font-size: 1.05rem; display: block; margin-bottom: 2px; }
+        .item-details { font-size: 0.8rem; color: #7f8c8d; display: flex; gap: 8px; flex-wrap: wrap; }
+        
+        .item-category { font-size: 0.65rem; color: #fff; text-transform: uppercase; font-weight: bold; background: #34495e; padding: 2px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+        .cat-moveis { background: #8e44ad; }
+        .cat-eletro { background: #d35400; }
+        .cat-celular { background: #2980b9; }
+
+        .controls { display: flex; align-items: center; gap: 8px; }
+        .qty-control { display: flex; align-items: center; background: #f0f2f5; border-radius: 10px; padding: 3px; position: relative; z-index: 5; }
+        .btn-circle { width: 30px; height: 30px; border-radius: 8px; border: none; background: white; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .qty-val { width: 30px; text-align: center; font-weight: 800; font-size: 1rem; }
+        
+        .btn-del { color: #bdc3c7; background: none; border: none; padding: 8px; cursor: pointer; font-size: 1rem; transition: 0.2s; position: relative; z-index: 5; }
+        .btn-del:hover { color: var(--danger); }
+
+        .detail-tag { background: #f1f3f5; padding: 1px 6px; border-radius: 4px; border: 1px solid #e9ecef; }
+        .code-tag { background: #dfe6e9; color: #2d3436; font-family: monospace; font-weight: bold; padding: 1px 6px; border-radius: 4px; }
+        .barcode-tag { background: #fff3cd; color: #856404; font-family: monospace; font-size: 0.7rem; padding: 1px 6px; border-radius: 4px; border: 1px solid #ffeeba; }
+        .price-tag { background: #e3fcef; color: #1e8449; font-weight: bold; padding: 1px 6px; border-radius: 4px; position: relative; z-index: 5; }
+        
+        #editPriceModal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;
+        }
+        .modal-content { background: white; padding: 25px; border-radius: 15px; width: 90%; max-width: 400px; }
+
+        .mov-card {
+            background: var(--card); padding: 12px; border-radius: 12px;
+            margin-bottom: 10px; display: flex; align-items: center;
+            border-left: 4px solid #ddd; font-size: 0.85rem;
+        }
+        .mov-card.entrada { border-left-color: var(--accent); }
+        .mov-card.saida { border-left-color: var(--danger); }
+        .type-badge { padding: 2px 6px; border-radius: 4px; color: white; font-weight: bold; font-size: 0.65rem; margin-right: 10px; }
+        .badge-entrada { background: var(--accent); }
+        .badge-saida { background: var(--danger); }
+
+        /* Auxiliar para esconder campos */
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="editPriceModal">
+        <div class="modal-content">
+            <h3 style="margin-top:0">Editar Preço</h3>
+            <div class="input-group">
+                <label>Novo Preço Unitário</label>
+                <input type="number" id="newPriceInput" step="0.01" min="0">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-main" style="background:#eee; color:#333;" onclick="closePriceModal()">Cancelar</button>
+                <button class="btn-main btn-add" onclick="saveNewPrice()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <h2 id="page-title"><i class="fas fa-home"></i> NOVOLAR Inventário</h2>
+            <div id="sync-icon" style="color: var(--info);"><i class="fas fa-check-double"></i></div>
+        </header>
+
+        <div id="tab-estoque" class="tab-content active">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search" placeholder="Pesquisar por Nome, Marca ou Código..." oninput="filtrar()">
+            </div>
+            <div id="listaEstoque"></div>
+        </div>
+
+        <div id="tab-movimentacao" class="tab-content">
+            <div class="form-card">
+                <h3 style="margin-top:0"><i class="fas fa-exchange-alt"></i> Registar Movimento</h3>
+                <div class="input-group">
+                    <label>Selecionar Produto</label>
+                    <select id="movSelectProduto">
+                        <option value="">A carregar produtos...</option>
+                    </select>
+                </div>
+                <div class="input-row">
+                    <div class="input-group" style="flex: 0.4;">
+                        <label>Quantidade</label>
+                        <input type="number" id="movQtd" value="1" min="1">
+                    </div>
+                    <div class="input-group">
+                        <label id="labelMovObs">Nota Fiscal / Cliente</label>
+                        <input type="text" id="movObs" placeholder="Identificação...">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button id="btnEntrada" class="btn-main btn-in"><i class="fas fa-arrow-up"></i> ENTRADA</button>
+                    <button id="btnSaida" class="btn-main btn-out"><i class="fas fa-arrow-down"></i> SAÍDA</button>
+                </div>
+            </div>
+            <h4 style="margin: 20px 0 10px 5px; color: #7f8c8d;"><i class="fas fa-history"></i> Histórico Recente</h4>
+            <div id="listaMovimentos"></div>
+        </div>
+
+        <div id="tab-cadastro" class="tab-content">
+            <div class="form-card">
+                <h3 style="margin-top:0"><i class="fas fa-plus-circle"></i> Novo Registo</h3>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Categoria</label>
+                        <select id="catProd" onchange="toggleExtraFields()">
+                            <option value="Móveis">🪑 Móveis</option>
+                            <option value="Eletrodomésticos">🧊 Eletrodomésticos</option>
+                            <option value="Celular">📱 Celular</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Preço Unitário</label>
+                        <input type="number" id="precoProd" value="0.00" step="0.01" min="0">
+                    </div>
+                </div>
+                
+                <div class="input-row" id="containerCodigos">
+                    <!-- Campo de Cód. oculto para Móveis -->
+                    <div class="input-group" id="groupCodigoInterno">
+                        <label style="color: var(--danger);">Cód. / Série*</label>
+                        <input type="text" id="codigoProd" placeholder="Ex: SN-123456">
+                    </div>
+                    <!-- Campo de Barras oculto para Móveis -->
+                    <div class="input-group" id="groupBarcode">
+                        <label id="labelIdentificador" style="color: var(--danger);">Código de Barras*</label>
+                        <input type="text" id="barcodeProd" placeholder="Ex: 789123...">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Nome do Produto</label>
+                    <input type="text" id="nomeProd" placeholder="Ex: Sofá 3 Lugares">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Marca</label>
+                        <input type="text" id="marcaProd" placeholder="Ex: Kappesberg">
+                    </div>
+                    <div class="input-group">
+                        <label>Cores / Acabamento</label>
+                        <input type="text" id="corProd" placeholder="Ex: Suede Cinza">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group" style="flex: 0.5;">
+                        <label>Quantidade Inicial</label>
+                        <input type="number" id="qtdProd" value="1" min="0">
+                    </div>
+                </div>
+                <button class="btn-main btn-add" onclick="adicionar()"><i class="fas fa-save"></i> SALVAR NO INVENTÁRIO</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('estoque', this)"><i class="fas fa-couch"></i><span>Inventário</span></button>
+        <button class="nav-item" onclick="switchTab('movimentacao', this)"><i class="fas fa-exchange-alt"></i><span>Movimentação</span></button>
+        <button class="nav-item" onclick="switchTab('cadastro', this)"><i class="fas fa-plus-square"></i><span>Cadastrar</span></button>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onValue, remove, update, goOnline, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAYdoOY0JAUsGMaM2_YhgCWV7Ko2ucWmmY",
+            authDomain: "caio-5bfc4.firebaseapp.com",
+            databaseURL: "https://caio-5bfc4-default-rtdb.firebaseio.com",
+            projectId: "caio-5bfc4",
+            storageBucket: "caio-5bfc4.firebasestorage.app",
+            messagingSenderId: "837951875214",
+            appId: "1:837951875214:web:4999a89c507c22031e81df"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const estoqueRef = ref(db, 'produtos');
+        const movRef = ref(db, 'movimentacoes');
+        
+        let localDados = {};
+        let currentEditId = null;
+
+        goOnline(db);
+
+        window.toggleExtraFields = function() {
+            const categoria = document.getElementById('catProd').value;
+            const groupCodigoInterno = document.getElementById('groupCodigoInterno');
+            const groupBarcode = document.getElementById('groupBarcode');
+            const containerCodigos = document.getElementById('containerCodigos');
+            
+            if (categoria === 'Móveis') {
+                groupCodigoInterno.classList.add('hidden');
+                groupBarcode.classList.add('hidden');
+                containerCodigos.classList.add('hidden');
+            } else {
+                groupCodigoInterno.classList.remove('hidden');
+                groupBarcode.classList.remove('hidden');
+                containerCodigos.classList.remove('hidden');
+            }
+        };
+
+        window.switchTab = function(tab, el) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            el.classList.add('active');
+            const title = document.getElementById('page-title');
+            const icons = { 'estoque': '<i class="fas fa-home"></i> Inventário', 'movimentacao': '<i class="fas fa-exchange-alt"></i> Movimentação', 'cadastro': '<i class="fas fa-plus-circle"></i> Novo Registo' };
+            title.innerHTML = icons[tab];
+        };
+
+        window.adicionar = function() {
+            const nome = document.getElementById('nomeProd').value.trim();
+            const marca = document.getElementById('marcaProd').value.trim() || "---";
+            const cor = document.getElementById('corProd').value.trim() || "---";
+            const qtd = parseInt(document.getElementById('qtdProd').value);
+            const categoria = document.getElementById('catProd').value;
+            const codigo = document.getElementById('codigoProd').value.trim();
+            const barcode = document.getElementById('barcodeProd').value.trim();
+            const preco = parseFloat(document.getElementById('precoProd').value) || 0;
+
+            // Validação Básica
+            if (!nome) {
+                alert("O Nome do produto é obrigatório.");
+                return;
+            }
+
+            // Validação condicional para não-móveis
+            if (categoria !== 'Móveis') {
+                if (!codigo || !barcode) {
+                    alert("Para Eletrodomésticos e Celulares, o Cód. Interno e o Código de Barras são obrigatórios.");
+                    return;
+                }
+            }
+
+            if (nome && !isNaN(qtd)) {
+                push(estoqueRef, { 
+                    nome, marca, cor, 
+                    codigo: categoria === 'Móveis' ? "N/A" : codigo, 
+                    barcode: categoria === 'Móveis' ? "N/A" : barcode,
+                    quantidade: qtd, preco, categoria, 
+                    lastUpdate: new Date().toLocaleString('pt-PT') 
+                }).then(() => {
+                    document.getElementById('nomeProd').value = '';
+                    document.getElementById('codigoProd').value = '';
+                    document.getElementById('barcodeProd').value = '';
+                    document.getElementById('precoProd').value = '0.00';
+                    const btn = document.querySelector('.btn-add');
+                    btn.innerHTML = '<i class="fas fa-check"></i> ADICIONADO!';
+                    setTimeout(() => btn.innerHTML = '<i class="fas fa-save"></i> SALVAR NO INVENTÁRIO', 1500);
+                });
+            }
+        };
+
+        window.openPriceModal = function(e, id) {
+            e.stopPropagation();
+            currentEditId = id;
+            const item = localDados[id];
+            document.getElementById('newPriceInput').value = item.preco || 0;
+            document.getElementById('editPriceModal').style.display = 'flex';
+        };
+
+        window.closePriceModal = function() {
+            document.getElementById('editPriceModal').style.display = 'none';
+            currentEditId = null;
+        };
+
+        window.saveNewPrice = async function() {
+            if (!currentEditId) return;
+            const novoPreco = parseFloat(document.getElementById('newPriceInput').value) || 0;
+            await update(ref(db, 'produtos/' + currentEditId), { preco: novoPreco, lastUpdate: new Date().toLocaleString('pt-PT') });
+            closePriceModal();
+        };
+
+        window.pesquisarNoGoogle = function(nome, marca) {
+            const termo = encodeURIComponent(`${nome} ${marca}`);
+            window.open(`https://www.google.com/search?q=${termo}&tbm=isch`, '_blank');
+        };
+
+        window.alterarQtd = function(e, id, delta) {
+            e.stopPropagation();
+            if (!localDados[id]) return;
+            const novaQtd = Math.max(0, localDados[id].quantidade + delta);
+            update(ref(db, 'produtos/' + id), { quantidade: novaQtd, lastUpdate: new Date().toLocaleString('pt-PT') });
+        };
+
+        window.removerItem = function(e, id) {
+            e.stopPropagation();
+            if(confirm("Deseja remover este item definitivamente?")) remove(ref(db, 'produtos/' + id));
+        };
+
+        window.filtrar = function() { renderizar(localDados); };
+
+        onValue(estoqueRef, (snapshot) => {
+            localDados = snapshot.val() || {};
+            renderizar(localDados);
+            
+            const select = document.getElementById('movSelectProduto');
+            select.innerHTML = '<option value="">-- Selecione o Produto --</option>';
+            Object.keys(localDados).sort((a,b) => localDados[a].nome.localeCompare(localDados[b].nome)).forEach(id => {
+                const item = localDados[id];
+                const ident = item.categoria === 'Móveis' ? item.marca : item.barcode;
+                select.innerHTML += `<option value="${id}">${item.nome} [${ident}]</option>`;
+            });
+        });
+
+        onValue(movRef, (snapshot) => {
+            const data = snapshot.val() || {};
+            const container = document.getElementById('listaMovimentos');
+            container.innerHTML = "";
+            Object.keys(data).sort((a,b) => data[b].timestamp - data[a].timestamp).slice(0, 10).forEach(id => {
+                const mov = data[id];
+                container.innerHTML += `
+                    <div class="mov-card ${mov.tipo}">
+                        <div style="flex:1">
+                            <span class="type-badge badge-${mov.tipo}">${mov.tipo.toUpperCase()}</span>
+                            <strong>${mov.nomeProduto}</strong> 
+                            <div style="font-size:0.75rem; color:#7f8c8d;">Qtd: ${mov.quantidade} | ${mov.rotuloObs}: ${mov.observacao}</div>
+                        </div>
+                    </div>`;
+            });
+        });
+
+        window.registrarMovimento = async function(tipo) {
+            const idProd = document.getElementById('movSelectProduto').value;
+            const qtdMov = parseInt(document.getElementById('movQtd').value);
+            const obs = document.getElementById('movObs').value.trim() || "---";
+            if (!idProd || isNaN(qtdMov)) return;
+
+            const itemSnap = await get(ref(db, 'produtos/' + idProd));
+            if (!itemSnap.exists()) return;
+            const item = itemSnap.val();
+
+            let novaQtd = tipo === 'entrada' ? item.quantidade + qtdMov : item.quantidade - qtdMov;
+            if (novaQtd < 0) { alert("Saldo insuficiente em estoque."); return; }
+
+            await update(ref(db, 'produtos/' + idProd), { quantidade: novaQtd, lastUpdate: new Date().toLocaleString('pt-PT') });
+            await push(movRef, { 
+                produtoId: idProd, 
+                nomeProduto: item.nome, 
+                tipo, 
+                quantidade: qtdMov, 
+                rotuloObs: tipo === 'entrada' ? "NF" : "Cliente", 
+                observacao: obs, 
+                timestamp: Date.now() 
+            });
+            switchTab('estoque', document.querySelector('.nav-item:first-child'));
+        };
+
+        document.getElementById('btnEntrada').onclick = () => registrarMovimento('entrada');
+        document.getElementById('btnSaida').onclick = () => registrarMovimento('saida');
+
+        function renderizar(dados) {
+            const listaDiv = document.getElementById('listaEstoque');
+            const term = document.getElementById('search').value.toLowerCase();
+            listaDiv.innerHTML = "";
+            
+            const filtrados = Object.keys(dados).filter(k => {
+                const item = dados[k];
+                const busca = `${item.nome} ${item.marca} ${item.codigo} ${item.barcode} ${item.cor}`.toLowerCase();
+                return busca.includes(term);
+            }).sort((a, b) => dados[a].nome.localeCompare(dados[b].nome));
+
+            filtrados.forEach((id) => {
+                const item = dados[id];
+                const precoFormatado = (item.preco || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                const catClass = item.categoria === 'Móveis' ? 'cat-moveis' : (item.categoria === 'Celular' ? 'cat-celular' : 'cat-eletro');
+                const isMovel = item.categoria === 'Móveis';
+
+                listaDiv.innerHTML += `
+                    <div class="item-card" onclick="pesquisarNoGoogle('${item.nome}', '${item.marca}')">
+                        <div class="item-info">
+                            <span class="item-category ${catClass}">${item.categoria}</span>
+                            <span class="item-title">${item.nome}</span>
+                            <div class="item-details">
+                                ${!isMovel ? `<span class="code-tag">CÓD: ${item.codigo}</span>` : ''}
+                                ${!isMovel ? `<span class="barcode-tag">BAR: ${item.barcode}</span>` : ''}
+                                <span class="price-tag" onclick="openPriceModal(event, '${id}')">
+                                    <i class="fas fa-tag"></i> ${precoFormatado}
+                                </span>
+                                <span class="detail-tag">${item.marca} - ${item.cor}</span>
+                            </div>
+                        </div>
+                        <div class="controls">
+                            <div class="qty-control">
+                                <button class="btn-circle" onclick="alterarQtd(event, '${id}', -1)">-</button>
+                                <span class="qty-val">${item.quantidade}</span>
+                                <button class="btn-circle" onclick="alterarQtd(event, '${id}', 1)">+</button>
+                            </div>
+                            <button class="btn-del" onclick="removerItem(event, '${id}')"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>`;
+            });
+        }
+        
+        // Inicializa o estado dos campos
+        window.toggleExtraFields();
+    </script>
+</body>
+</html>
